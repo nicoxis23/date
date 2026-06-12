@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Vamos sair?</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="hearts-bg" id="heartsBg"></div>
+  <div class="particles" id="particles"></div>
+  <div class="confetti-container" id="confetti"></div>
+
+  <div class="card">
+    <span class="heart-icon">💖</span>
+
+    <!-- Step 1: Convite -->
+    <div class="step active" id="step1">
+      <h1>Oii Gatinha</h1>
+      <p class="subtitle">Aceita um date comigo?</p>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="nextStep(2)">Sim 💕</button>
+        <button class="btn btn-no" id="btnNo">Não</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Data -->
+    <div class="step" id="step2">
+      <h2>📅 Escolha a data</h2>
+      <div class="date-wrapper">
+        <input type="date" id="datePicker">
+      </div>
+      <button class="btn btn-primary btn-next" onclick="nextStep(3)">Continuar →</button>
+    </div>
+
+    <!-- Step 3: Comida -->
+    <div class="step" id="step3">
+      <h2>🍽️ O que vamos comer?</h2>
+      <div class="options-grid" id="foodOptions"></div>
+      <button class="btn btn-primary btn-next" onclick="nextStep(4)">Continuar →</button>
+    </div>
+
+    <!-- Step 4: Lugar -->
+    <div class="step" id="step4">
+      <h2>📍 Onde vai ser?</h2>
+      <div class="options-grid" id="placeOptions"></div>
+      <button class="btn btn-primary btn-next" onclick="nextStep(5)">Continuar →</button>
+    </div>
+
+    <!-- Step 5: Final -->
+    <div class="step" id="step5">
+      <span style="font-size:2.5rem;">🥰</span>
+      <div class="final-message">Então tá combinado!</div>
+
+      <div class="summary-box">
+        📅 <strong>Data:</strong> <span id="summaryDate">—</span><br>
+        🍽️ <strong>Comida:</strong> <span id="summaryFood">—</span><br>
+        📍 <strong>Lugar:</strong> <span id="summaryPlace">—</span>
+      </div>
+
+      <div class="final-actions">
+        <label class="checkbox-wrapper">
+          <input type="checkbox" id="whatsappCheck">
+          <span class="checkmark"></span>
+          Enviar para o WhatsApp
+        </label>
+
+        <button class="btn btn-primary" onclick="resetAll()">
+          Recomeçar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

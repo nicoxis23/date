@@ -1,0 +1,415 @@
+@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Nunito:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --pink: #e91e63;
+  --pink-dark: #c2185b;
+  --pink-light: #f8bbd0;
+  --pink-bg: #fce4ec;
+  --text: #4a2c36;
+  --text-light: #7f4f5c;
+  --white: #ffffff;
+  --shadow: 0 25px 80px rgba(233, 30, 99, 0.20);
+  --radius: 28px;
+  --font-cursive: 'Dancing Script', cursive;
+  --font-body: 'Nunito', sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-body);
+  background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 50%, #e91e63 100%);
+  background-size: 400% 400%;
+  animation: gradientShift 8s ease infinite;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes gradientShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Floating hearts */
+.hearts-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.heart-float {
+  position: absolute;
+  font-size: 1.3rem;
+  opacity: 0;
+  animation: floatUp 6s ease-in infinite;
+}
+
+@keyframes floatUp {
+  0%   { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+  10%  { opacity: 0.25; }
+  85%  { opacity: 0.25; }
+  100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+}
+
+/* Particles */
+.particles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.particle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  animation: particleFade 0.8s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes particleFade {
+  0%   { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0); }
+}
+
+/* Confetti */
+.confetti-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+}
+
+.confetti-piece {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  animation: confettiFall var(--dur) ease-in forwards;
+  opacity: 0;
+}
+
+@keyframes confettiFall {
+  0%   { opacity: 1; transform: translateY(-10px) rotate(0deg) scale(1); }
+  100% { opacity: 0; transform: translateY(100vh) rotate(720deg) scale(0.3); }
+}
+
+/* Card */
+.card {
+  position: relative;
+  z-index: 1;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: var(--radius);
+  padding: 2rem 1.5rem;
+  max-width: 480px;
+  width: 100%;
+  box-shadow: var(--shadow);
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.heart-icon {
+  font-size: 2.5rem;
+  display: block;
+  margin-bottom: 0.4rem;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.15); }
+}
+
+h1 {
+  font-family: var(--font-cursive);
+  font-size: 2.4rem;
+  color: var(--pink-dark);
+  font-weight: 700;
+  margin-bottom: 0.3rem;
+  line-height: 1.2;
+}
+
+.subtitle {
+  color: var(--text-light);
+  font-size: 1rem;
+  margin-bottom: 1.8rem;
+  font-weight: 400;
+}
+
+/* Steps */
+.step {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+  animation: fadeInUp 0.5s ease forwards;
+}
+
+.step.active {
+  display: flex;
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.step h2 {
+  font-size: 1.3rem;
+  color: var(--pink-dark);
+  font-weight: 700;
+}
+
+/* Buttons */
+.btn-group {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
+}
+
+.btn {
+  padding: 0.8rem 2rem;
+  border: none;
+  border-radius: 60px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  font-family: var(--font-body);
+  position: relative;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn:active {
+  transform: scale(0.96);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--pink), var(--pink-dark));
+  color: #fff;
+  box-shadow: 0 4px 20px rgba(233, 30, 99, 0.30);
+}
+
+.btn-primary:active {
+  transform: scale(0.96);
+}
+
+.btn-no {
+  background: #f5f5f5;
+  color: #999;
+  border: 1px solid #eee;
+  white-space: nowrap;
+}
+
+.btn-no.evading {
+  z-index: 9999;
+  transition: none;
+}
+
+.btn-option {
+  background: #fff;
+  color: var(--pink-dark);
+  border: 2px solid var(--pink-light);
+  padding: 0.7rem 1.5rem;
+  border-radius: 60px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  min-height: 44px;
+}
+
+.btn-option:active {
+  background: var(--pink-bg);
+  transform: scale(0.96);
+}
+
+.btn-option.selected {
+  background: var(--pink);
+  color: #fff;
+  border-color: var(--pink);
+  box-shadow: 0 4px 20px rgba(233, 30, 99, 0.25);
+}
+
+.btn-next {
+  margin-top: 0.4rem;
+  width: 100%;
+  max-width: 280px;
+}
+
+.btn-whatsapp {
+  background: #25D366;
+  color: #fff;
+  box-shadow: 0 4px 20px rgba(37, 211, 102, 0.30);
+  width: 100%;
+  max-width: 320px;
+  gap: 8px;
+}
+
+.btn-whatsapp:active {
+  transform: scale(0.96);
+}
+
+/* Options grid */
+.options-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  justify-content: center;
+  width: 100%;
+}
+
+/* Date picker */
+.date-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 280px;
+}
+
+.date-wrapper input[type="date"] {
+  width: 100%;
+  padding: 0.9rem 1.2rem;
+  border: 2px solid var(--pink-light);
+  border-radius: 60px;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--pink-dark);
+  background: #fff;
+  outline: none;
+  cursor: pointer;
+  min-height: 48px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.date-wrapper input[type="date"]:focus {
+  border-color: var(--pink);
+  box-shadow: 0 0 0 3px rgba(233, 30, 99, 0.15);
+}
+
+.date-wrapper input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  padding: 4px;
+  filter: invert(0.3) sepia(1) hue-rotate(310deg);
+}
+
+/* Checkbox custom */
+.checkbox-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  color: var(--text);
+  font-weight: 500;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  padding: 8px 0;
+}
+
+.checkbox-wrapper input[type="checkbox"] {
+  display: none;
+}
+
+.checkmark {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--pink-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.checkmark::after {
+  content: '✓';
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.checkbox-wrapper input:checked + .checkmark {
+  background: var(--pink);
+  border-color: var(--pink);
+}
+
+.checkbox-wrapper input:checked + .checkmark::after {
+  opacity: 1;
+}
+
+/* Summary */
+.summary-box {
+  background: var(--pink-bg);
+  border-radius: 16px;
+  padding: 1rem 1.2rem;
+  width: 100%;
+  font-size: 0.95rem;
+  color: var(--text);
+  line-height: 1.8;
+  font-weight: 500;
+}
+
+/* Final screen */
+.final-message {
+  font-family: var(--font-cursive);
+  font-size: 2rem;
+  color: var(--pink-dark);
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+.final-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+/* Responsive desktop */
+@media (min-width: 600px) {
+  body { padding: 24px; }
+  .card { padding: 2.8rem 2.5rem; }
+  h1 { font-size: 2.8rem; }
+  .step h2 { font-size: 1.5rem; }
+  .btn { font-size: 1.05rem; padding: 0.85rem 2.2rem; }
+  .btn-option { font-size: 1rem; padding: 0.8rem 1.8rem; }
+  .btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(233, 30, 99, 0.40);
+  }
+  .btn-no:hover { transform: none; box-shadow: none; }
+  .btn-option:hover {
+    background: var(--pink-bg);
+    border-color: var(--pink);
+    transform: translateY(-2px);
+  }
+  .date-wrapper input[type="date"]:hover { border-color: var(--pink); }
+}
