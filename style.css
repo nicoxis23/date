@@ -195,7 +195,6 @@ h1 {
   cursor: pointer;
   transition: all 0.25s ease;
   font-family: var(--font-body);
-  position: relative;
   min-height: 48px;
   display: inline-flex;
   align-items: center;
@@ -222,11 +221,40 @@ h1 {
   color: #999;
   border: 1px solid #eee;
   white-space: nowrap;
+  position: relative;
+  z-index: 1;
 }
 
 .btn-no.evading {
   z-index: 9999;
-  transition: none;
+  box-shadow: 0 8px 32px rgba(233, 30, 99, 0.35);
+  border-color: var(--pink-light);
+  color: var(--pink);
+  background: #fff0f5;
+  will-change: transform;
+}
+
+.btn-no.evading:hover,
+.btn-no.evading:focus {
+  transform: scale(1.05) rotate(-2deg);
+}
+
+.btn-no.teasing {
+  animation: teasingShake 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes teasingShake {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  20% { transform: translateX(-8px) rotate(-3deg); }
+  40% { transform: translateX(8px) rotate(3deg); }
+  60% { transform: translateX(-5px) rotate(-2deg); }
+  80% { transform: translateX(5px) rotate(2deg); }
+}
+
+@media (min-width: 600px) {
+  .btn-no.evading:hover {
+    transform: scale(1.08) rotate(-3deg);
+  }
 }
 
 .btn-option {
@@ -287,7 +315,8 @@ h1 {
   max-width: 280px;
 }
 
-.date-wrapper input[type="date"] {
+.date-wrapper input[type="date"],
+.date-wrapper input[type="time"] {
   width: 100%;
   padding: 0.9rem 1.2rem;
   border: 2px solid var(--pink-light);
@@ -304,15 +333,51 @@ h1 {
   appearance: none;
 }
 
+.date-wrapper input[type="date"]:invalid,
+.date-wrapper input[type="time"]:invalid {
+  color: transparent;
+}
+
+.date-wrapper input[type="date"]::placeholder,
+.date-wrapper input[type="time"]::placeholder {
+  color: transparent;
+}
+
+.date-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-light);
+  font-size: 0.95rem;
+  font-weight: 500;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.date-placeholder.hidden {
+  opacity: 0;
+}
+
 .date-wrapper input[type="date"]:focus {
   border-color: var(--pink);
   box-shadow: 0 0 0 3px rgba(233, 30, 99, 0.15);
 }
 
-.date-wrapper input[type="date"]::-webkit-calendar-picker-indicator {
+.date-wrapper input[type="date"]:focus,
+.date-wrapper input[type="time"]:focus {
+  border-color: var(--pink);
+  box-shadow: 0 0 0 3px rgba(233, 30, 99, 0.15);
+}
+
+.date-wrapper input[type="date"]::-webkit-calendar-picker-indicator,
+.date-wrapper input[type="time"]::-webkit-calendar-picker-indicator {
   cursor: pointer;
   padding: 4px;
   filter: invert(0.3) sepia(1) hue-rotate(310deg);
+  position: relative;
+  z-index: 2;
 }
 
 /* Checkbox custom */
@@ -393,6 +458,13 @@ h1 {
   margin-top: 0.5rem;
 }
 
+.signature {
+  font-family: var(--font-cursive);
+  font-size: 1.2rem;
+  color: var(--text-light);
+  margin-top: 0.8rem;
+}
+
 /* Responsive desktop */
 @media (min-width: 600px) {
   body { padding: 24px; }
@@ -405,11 +477,13 @@ h1 {
     transform: translateY(-3px);
     box-shadow: 0 8px 30px rgba(233, 30, 99, 0.40);
   }
-  .btn-no:hover { transform: none; box-shadow: none; }
   .btn-option:hover {
     background: var(--pink-bg);
     border-color: var(--pink);
     transform: translateY(-2px);
   }
-  .date-wrapper input[type="date"]:hover { border-color: var(--pink); }
+  .date-wrapper input[type="date"]:hover,
+  .date-wrapper input[type="time"]:hover { border-color: var(--pink); }
+
+  .date-placeholder { font-size: 1rem; }
 }

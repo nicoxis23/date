@@ -1,5 +1,6 @@
 const state = {
   date: null,
+  time: null,
   food: null,
   place: null,
 };
@@ -70,13 +71,12 @@ function goToStep(step) {
   document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
   const el = document.getElementById('step' + step);
   if (el) el.classList.add('active');
-  el.querySelector('.btn-option') && el.querySelector('.btn-option')  // trigger re-animation
 }
 
 function nextStep(step) {
   goToStep(step);
 
-  if (step === 5) {
+  if (step === 6) {
     renderSummary();
     launchConfetti();
   }
@@ -113,6 +113,7 @@ function renderSummary() {
     : '—';
 
   document.getElementById('summaryDate').textContent = dateStr;
+  document.getElementById('summaryTime').textContent = state.time || '—';
   document.getElementById('summaryFood').textContent = state.food || '—';
   document.getElementById('summaryPlace').textContent = state.place || '—';
 
@@ -130,8 +131,9 @@ function sendWhatsApp() {
     : 'a combinar';
 
   const text =
-    `Oi! Nosso date tá confirmado!!! 🥰` +
+    `Nicolas, aceitei o date! 🥰` +
     `\n📅 *Data:* ${dateStr}` +
+    `\n⏰ *Horário:* ${state.time || 'a combinar'}` +
     `\n🍽️ *Comida:* ${state.food || 'a decidir'}` +
     `\n📍 *Lugar:* ${state.place || 'a decidir'}` +
     `\n\nTe vejo lá! 💕`;
@@ -150,64 +152,140 @@ document.getElementById('whatsappCheck').addEventListener('change', function() {
 // --- Reset ---
 function resetAll() {
   state.date = null;
+  state.time = null;
   state.food = null;
   state.place = null;
   document.getElementById('datePicker').value = '';
+  document.getElementById('timePicker').value = '';
   goToStep(1);
-  noAttempts = 0;
-  const noBtn = document.getElementById('btnNo');
-  noBtn.classList.remove('evading');
-  noBtn.style.position = '';
-  noBtn.style.left = '';
-  noBtn.style.top = '';
-  noBtn.style.bottom = '';
-  noBtn.style.right = '';
-  noBtn.textContent = 'Não';
+  resetNoButton();
 }
 
-// --- No button evasion ---
+// --- No button evasion (mobile-first, playful) ---
 let noAttempts = 0;
 let lastEvade = 0;
+let isEvading = false;
+let currentX = 0;
+let currentY = 0;
+let targetX = 0;
+let targetY = 0;
+let animationFrameId = null;
+
+const isTouchDevice = 'ontouchstart' in window;
+const EVADE_DISTANCE = isTouchDevice ? 80 : 200;
+const EVADE_COOLDOWN = 120;
+const MAX_X_OFFSET = isTouchDevice ? 100 : 280;
+const MAX_Y_OFFSET = isTouchDevice ? 70 : 200;
+const MIN_EVADE_DIST = isTouchDevice ? 15 : 30;
+
+const teaseMessages = [
+  '😂 Quase!', '😏 Tenta de novo', '🙈 Não vai rolar',
+  '🤭 Hihi', '😘 Só aceita!', '💪 Vai ter que ser sim!', '😜 Desistiu?',
+  '🙃 Vem cá', '🫣 Tímida?', '💕 Clica no Sim!'
+];
+
+function getBtnCenter(btn) {
+  const rect = btn.getBoundingClientRect();
+  return {
+    x: rect.left + rect.width / 2,
+    y: rect.top + rect.height / 2
+  };
+}
+
+function calculateEvadeVector(btnCenter, pointerX, pointerY) {
+  const dx = btnCenter.x - pointerX;
+  const dy = btnCenter.y - pointerY;
+  const dist = Math.hypot(dx, dy) || 1;
+  if (dist < MIN_EVADE_DIST) return { x: 0, y: 0 };
+  const force = Math.min(EVADE_DISTANCE / dist, 1.2);
+  return {
+    x: (dx / dist) * EVADE_DISTANCE * force,
+    y: (dy / dist) * EVADE_DISTANCE * force
+  };
+}
+
+function clampOffset(val, max) {
+  return Math.max(-max, Math.min(max, val));
+}
+
+function applyTransform(btn, x, y, rotate = 0, scale = 1) {
+  btn.style.transform = `translate(${x}px, ${y}px) rotate(${rotate}deg) scale(${scale})`;
+}
+
+function animateEvade(btn) {
+  const dx = targetX - currentX;
+  const dy = targetY - currentY;
+  const dist = Math.hypot(dx, dy);
+  
+  if (dist < 0.5) {
+    currentX = targetX;
+    currentY = targetY;
+    applyTransform(btn, currentX, currentY);
+    animationFrameId = null;
+    return;
+  }
+  
+  currentX += dx * 0.3;
+  currentY += dy * 0.3;
+  applyTransform(btn, currentX, currentY);
+  animationFrameId = requestAnimationFrame(() => animateEvade(btn));
+}
 
 function evadeNoButton(e) {
   const now = Date.now();
-  if (now - lastEvade < 150) return;
+  if (now - lastEvade < EVADE_COOLDOWN) return;
   lastEvade = now;
 
   const btn = document.getElementById('btnNo');
   noAttempts++;
 
-  btn.classList.add('evading');
-
-  const pad = 12;
-  const defaultW = 100;
-  const defaultH = 48;
-  let bW = btn.offsetWidth || defaultW;
-  let bH = btn.offsetHeight || defaultH;
-  if (bW < 20) bW = defaultW;
-  if (bH < 20) bH = defaultH;
-
-  const maxX = window.innerWidth - bW - pad;
-  const maxY = window.innerHeight - bH - pad;
-
-  const x = Math.max(pad, Math.round(Math.random() * Math.max(maxX, pad)));
-  const y = Math.max(pad, Math.round(Math.random() * Math.max(maxY, pad)));
-
-  btn.style.position = 'fixed';
-  btn.style.left = x + 'px';
-  btn.style.top = y + 'px';
-
-  const msgs = [
-    '😂 Quase!', '😏 Tenta de novo', '🙈 Não vai rolar',
-    '🤭 Hihi', '😘 Só aceita!', '💪 Vai ter que ser sim!', '😜 Desistiu?',
-  ];
-  if (noAttempts % 3 === 0) {
-    btn.textContent = msgs[Math.floor(Math.random() * msgs.length)];
+  if (!isEvading) {
+    isEvading = true;
+    btn.classList.add('evading');
+    currentX = 0;
+    currentY = 0;
+    targetX = 0;
+    targetY = 0;
   }
 
-  const cx = e.clientX || (e.touches && e.touches[0].clientX) || 0;
-  const cy = e.clientY || (e.touches && e.touches[0].clientY) || 0;
-  burstParticles(cx, cy);
+  const pointerX = e.clientX || (e.touches && e.touches[0].clientX) || window.innerWidth / 2;
+  const pointerY = e.clientY || (e.touches && e.touches[0].clientY) || window.innerHeight / 2;
+  
+  const btnCenter = getBtnCenter(btn);
+  const vector = calculateEvadeVector(btnCenter, pointerX, pointerY);
+  
+  targetX = clampOffset(currentX + vector.x, MAX_X_OFFSET);
+  targetY = clampOffset(currentY + vector.y, MAX_Y_OFFSET);
+
+  if (!animationFrameId) {
+    animationFrameId = requestAnimationFrame(() => animateEvade(btn));
+  }
+
+  if (noAttempts % 3 === 0) {
+    btn.textContent = teaseMessages[Math.floor(Math.random() * teaseMessages.length)];
+    btn.classList.add('teasing');
+    setTimeout(() => btn.classList.remove('teasing'), 500);
+  }
+
+  burstParticles(pointerX, pointerY);
+}
+
+function resetNoButton() {
+  const btn = document.getElementById('btnNo');
+  if (animationFrameId) {
+    cancelAnimationFrame(animationFrameId);
+    animationFrameId = null;
+  }
+  isEvading = false;
+  currentX = 0;
+  currentY = 0;
+  targetX = 0;
+  targetY = 0;
+  noAttempts = 0;
+  lastEvade = 0;
+  btn.classList.remove('evading', 'teasing');
+  btn.style.transform = '';
+  btn.textContent = 'Não';
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -222,27 +300,61 @@ document.addEventListener('DOMContentLoaded', () => {
       renderOptions('placeOptions', data.places);
     })
     .catch(() => {
-      // Fallback inline data
       renderOptions('foodOptions', ['Pizza 🍕', 'Hambúrguer 🍔', 'Massas 🍝', 'Brasileira 🥩', 'Pastel 🥟']);
       renderOptions('placeOptions', ['Parque 🌳', 'Restaurante 🍽️', 'Cinema 🎬', 'Shopping 🛍️', 'Piquenique 🧺']);
     });
 
   // No button events
   const noBtn = document.getElementById('btnNo');
-  noBtn.addEventListener('mouseover', evadeNoButton);
-  noBtn.addEventListener('click', (e) => {
-    e.preventDefault();
-    evadeNoButton(e);
-  });
-  noBtn.addEventListener('touchstart', (e) => {
-    e.preventDefault();
-    evadeNoButton(e);
-  });
+
+  if (isTouchDevice) {
+    noBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      evadeNoButton(e);
+    }, { passive: false });
+  } else {
+    noBtn.addEventListener('mouseenter', (e) => {
+      evadeNoButton(e);
+    });
+    noBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      evadeNoButton(e);
+    });
+  }
 
   // Date picker
-  document.getElementById('datePicker').addEventListener('change', function() {
+  const datePicker = document.getElementById('datePicker');
+  const datePlaceholder = document.getElementById('datePlaceholder');
+
+  function updateDatePlaceholder() {
+    datePlaceholder.classList.toggle('hidden', !!datePicker.value);
+  }
+
+  datePicker.addEventListener('focus', () => datePlaceholder.classList.add('hidden'));
+  datePicker.addEventListener('blur', updateDatePlaceholder);
+  datePicker.addEventListener('change', function() {
+    updateDatePlaceholder();
     if (this.value) {
       state.date = this.value;
+      const rect = this.getBoundingClientRect();
+      burstParticles(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    }
+  });
+
+  // Time picker
+  const timePicker = document.getElementById('timePicker');
+  const timePlaceholder = document.getElementById('timePlaceholder');
+
+  function updateTimePlaceholder() {
+    timePlaceholder.classList.toggle('hidden', !!timePicker.value);
+  }
+
+  timePicker.addEventListener('focus', () => timePlaceholder.classList.add('hidden'));
+  timePicker.addEventListener('blur', updateTimePlaceholder);
+  timePicker.addEventListener('change', function() {
+    updateTimePlaceholder();
+    if (this.value) {
+      state.time = this.value;
       const rect = this.getBoundingClientRect();
       burstParticles(rect.left + rect.width / 2, rect.top + rect.height / 2);
     }
